@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP Sales</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+
+<body>
+  <div class="app">
+    <!-- ================= TOP BAR ================= -->
+    <header class="topbar">
+      <h2>🧾 Sales Order (Draft)</h2>
+
+      <div class="actions">
+        <button id="btnSave" type="button">Guardar Draft</button>
+        <button id="btnSend" type="button">Enviar</button>
+      </div>
+    </header>
+
+    <!-- ================= LEFT SIDE (MAIN) ================= -->
+    <main class="main">
+      <!-- INFO + SEARCH -->
+      <section class="info">
+        <div class="info-row">
+          <input id="customer" type="text" placeholder="Cliente ID" />
+
+          <select id="currency">
+            <option value="VES" selected>VES</option>
+            <option value="USD">USD</option>
+          </select>
+        </div>
+
+        <div class="info-row search-block">
+          <input id="productSearch" type="text" placeholder="Buscar producto por nombre o código..."
+            autocomplete="off" />
+          <div id="productResults" class="product-results"></div>
+        </div>
+      </section>
+
+      <!-- LINES TABLE -->
+      <section class="grid-wrapper">
+        <table id="linesTable">
+          <thead>
+            <tr>
+              <th style="width: 60px">Img</th>
+              <th>Producto</th>
+              <th width="80">Qty</th>
+              <th width="120">Precio</th>
+              <th width="120">Desc %</th>
+              <th width="120">Bruto</th>
+              <th width="120">Neto</th>
+              <th width="60"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+
+      </section>
+    </main>
+
+    <!-- ================= RIGHT SIDE (PREVIEW) ================= -->
+    <aside class="preview">
+      <h3>📈 Previsualización de ventas</h3>
+
+      <div class="card">
+        <p>Subtotal</p>
+        <h2 id="subtotal">$0.00</h2>
+        <small id="subtotalVES" style="opacity: 0.7">Bs. 0.00</small>
+      </div>
+
+      <div class="card">
+        <p>Descuentos</p>
+        <h2 id="discount">$0.00</h2>
+        <small id="discountVES" style="opacity: 0.7">Bs. 0.00</small>
+      </div>
+
+      <div class="card">
+        <p>Subtotal Neto</p>
+        <h2 id="net">$0.00</h2>
+        <small id="netVES" style="opacity: 0.7">Bs. 0.00</small>
+      </div>
+
+      <div class="card">
+        <p>IVA (16%)</p>
+        <h2 id="tax">$0.00</h2>
+        <small id="taxVES" style="opacity: 0.7">Bs. 0.00</small>
+      </div>
+
+      <div class="card">
+        <p>IGTF (3%)</p>
+        <h2 id="igtf">$0.00</h2>
+        <small id="igtfVES" style="opacity: 0.7">Bs. 0.00</small>
+      </div>
+
+      <hr />
+
+      <!-- TOTAL -->
+      <div class="card highlight">
+        <p>Total</p>
+
+        <h1 id="total">$0.00</h1>
+
+        <div style="margin-top: 4px; font-size: 13px; opacity: 0.8">
+          <span id="totalVES">Bs. 0.00</span>
+        </div>
+      </div>
+
+      <hr />
+
+      <h4>Backend Payload</h4>
+      <pre id="jsonPreview"></pre>
+
+      <hr />
+
+      <h4>Final Request</h4>
+      <pre id="finalRequestPreview"></pre>
+
+      <hr />
+
+      <!-- ================= PAYMENTS ================= -->
+      <div class="payments-section">
+        <h3>🪙 Pagos</h3>
+
+        <div class="payment-form">
+          <select id="paymentMethod">
+            <option value="CASH">Cash</option>
+            <option value="TRANSFER">Transfer</option>
+            <option value="DEBIT_CARD">Debit Card</option>
+            <option value="CREDIT_CARD">Credit Card</option>
+            <option value="PAGOMOVIL">PagoMovil</option>
+            <option value="ZELLE">Zelle</option>
+            <option value="CASHEA">Cashea</option>
+          </select>
+
+          <select id="paymentCurrency">
+            <option value="USD">USD</option>
+            <option value="VES">VES</option>
+          </select>
+
+          <input id="paymentAmount" type="number" placeholder="Monto" />
+
+          <div id="paymentPrecalc" class="payment-precalc hidden">
+            <div class="payment-precalc-row">
+              <span>Monto</span>
+              <strong id="precalcAmount"></strong>
+            </div>
+
+            <div class="payment-precalc-row">
+              <span>IGTF (3%)</span>
+              <strong id="precalcIGTF"></strong>
+            </div>
+            
+            <div class="payment-precalc-row">
+              <span>Total a Pagar (USD)</span>
+              <strong id="precalcTotal"></strong>
+            </div>
+
+          </div>
+
+          <button id="addPayment" disabled>
+            Agregar pago
+          </button>
+        </div>
+
+        <div id="paymentsList"></div>
+
+        <div class="payment-summary">
+          <div class="summary-row">
+            <span>Total</span>
+            <strong id="summaryTotal">$0.00</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Pagado</span>
+            <strong id="summaryPaid">$0.00</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Restante</span>
+            <strong id="summaryRemaining">$0.00</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Estado</span>
+            <strong id="summaryStatus">PENDING</strong>
+          </div>
+        </div>
+
+        <h4>Payment Simulation</h4>
+        <pre id="paymentPreview"></pre>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="./js/draft.js"></script>
+  <script src="./js/grid.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+
+</html>
